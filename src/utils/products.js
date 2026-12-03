@@ -36,6 +36,19 @@ function toPublicProduct(product) {
   return result;
 }
 
+async function toPublicProducts(products) {
+  const clickRows = await ReferralLink.aggregate([
+    { $match: { product: { $in: products.map((product) => product._id) } } },
+    { $group: { _id: "$product", clicks: { $sum: "$clicks" } } },
+  ]);
+  const clicksByProduct = new Map(clickRows.map((row) => [String(row._id), row.clicks]));
+
+  return products.map((product) => ({
+    ...toPublicProduct(product),
+    clicks: clicksByProduct.get(String(product._id)) || 0,
+  }));
+}
+
 async function findFreeCode(wantedCode, ignoreId) {
   const baseCode = slugify(wantedCode) || "link";
   let code = baseCode;
@@ -75,4 +88,4 @@ async function syncProductReferral(product) {
   return link;
 }
 
-module.exports = { toPublicProduct, syncProductReferral, findFreeCode, referralLinkUrl };
+module.exports = { toPublicProduct, toPublicProducts, syncProductReferral, findFreeCode, referralLinkUrl };

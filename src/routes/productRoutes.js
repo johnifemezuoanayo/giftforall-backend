@@ -2,7 +2,7 @@ const express = require("express");
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const searchProducts = require("../utils/search");
-const { toPublicProduct } = require("../utils/products");
+const { toPublicProducts } = require("../utils/products");
 
 const router = express.Router();
 
@@ -26,7 +26,7 @@ router.get("/", async (req, res) => {
   const maxResults = Number(limit);
   if (maxResults > 0) products = products.slice(0, maxResults);
 
-  const answer = { products: products.map(toPublicProduct) };
+  const answer = { products: await toPublicProducts(products) };
   if (understood) answer.understood = understood;
   res.json(answer);
 });
@@ -36,7 +36,8 @@ router.get("/:slug", async (req, res) => {
   if (!product) {
     return res.status(404).json({ message: "Product not found" });
   }
-  res.json({ product: toPublicProduct(product) });
+  const [publicProduct] = await toPublicProducts([product]);
+  res.json({ product: publicProduct });
 });
 
 module.exports = router;

@@ -11,7 +11,7 @@ function publicUrl() {
 }
 
 function siteUrl() {
-  return process.env.SITE_URL || "http://localhost:3000";
+  return process.env.SITE_URL || "https://giftforall.growthlobby.com";
 }
 
 async function getSiteInfo() {

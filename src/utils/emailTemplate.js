@@ -2,6 +2,7 @@
 
 const colors = {
   green: "#0f5a3a",
+  lime: "#C0ED0B",
   paper: "#f7f3ed",
   ink: "#1d1b18",
   muted: "#6f6a63",
@@ -116,7 +117,7 @@ function renderCampaignEmail({ campaign, products, site, siteUrl, unsubscribeUrl
         </tr>
         <tr>
           <td align="center" style="padding:20px 8px 8px;">
-            <a href="${escapeHtml(buttonUrl)}" target="_blank" style="display:inline-block;background:${colors.green};color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">${escapeHtml(campaign.buttonText || "See all gifts")}</a>
+            <a href="${escapeHtml(buttonUrl)}" target="_blank" style="display:inline-block;background:${colors.lime};color:${colors.ink};font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">${escapeHtml(campaign.buttonText || "See all gifts")}</a>
           </td>
         </tr>
         <tr>

@@ -25,7 +25,7 @@ function page({ title, body, brand }) {
   h1 { font-size: 1.4rem; margin: 0 0 10px; }
   p { color: #6f6a63; line-height: 1.6; margin: 0 0 20px; }
   button, .link-button { display: inline-block; border: none; border-radius: 999px; padding: 12px 24px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-  .primary { background: #0f5a3a; color: #fff; }
+  .primary { background: #C0ED0B; color: #1d1b18; }
   .light { background: none; color: #0f5a3a; text-decoration: underline; }
   form { margin: 0 0 8px; }
 </style>
