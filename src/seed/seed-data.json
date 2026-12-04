@@ -3640,6 +3640,110 @@
         ]
       },
       "position": 32
+    },
+    {
+      "section": "gifts",
+      "slug": "for-grandma",
+      "label": "Grandma",
+      "title": "gifts for your grandma",
+      "tagline": "A little something lovely for the person who always remembers.",
+      "about": "The best gifts for grandma feel thoughtful and easy to enjoy: a cosy treat, a small luxury or something lovely for her home. Start with what she loves and choose something that feels like her.",
+      "rule": {
+        "audiences": [
+          "women",
+          "everyone"
+        ]
+      },
+      "interests": [
+        "home",
+        "food",
+        "coffee",
+        "selfcare",
+        "plants",
+        "paper"
+      ],
+      "related": [
+        "for-mom",
+        "for-wife",
+        "for-friends",
+        "has-everything"
+      ],
+      "guideId": "thoughtful-gifts",
+      "feature": {
+        "headline": "Thoughtful gifts for your grandma",
+        "highlight": "Thoughtful",
+        "updated": "December 2026",
+        "image": {
+          "src": "https://images.unsplash.com/photo-1511895426328-dc8714191300",
+          "alt": "A family sharing a warm moment together"
+        },
+        "intro": [
+          "She has been there with the stories, the good advice and the best snacks. Find your grandma something thoughtful, from a cosy treat to something lovely for her home. Need a little inspiration? Browse ",
+          {
+            "label": "gifts for mom",
+            "href": "/gifts/for-mom"
+          },
+          " or our ",
+          {
+            "label": "thoughtful gift guides",
+            "href": "/guides"
+          },
+          "."
+        ]
+      },
+      "position": 33
+    },
+    {
+      "section": "gifts",
+      "slug": "for-grandpa",
+      "label": "Grandpa",
+      "title": "gifts for your grandpa",
+      "tagline": "For the man whose stories never get old.",
+      "about": "A great gift for grandpa suits the things he already enjoys, with a little room for a new favourite. Think better coffee, a game to share, or a practical upgrade for his next day outdoors.",
+      "rule": {
+        "audiences": [
+          "men",
+          "everyone"
+        ]
+      },
+      "interests": [
+        "coffee",
+        "drinks",
+        "outdoors",
+        "games",
+        "music",
+        "home"
+      ],
+      "related": [
+        "for-dad",
+        "for-husband",
+        "for-friends",
+        "has-everything"
+      ],
+      "guideId": "clever-gadgets",
+      "feature": {
+        "headline": "Good gifts for your grandpa",
+        "highlight": "Good gifts",
+        "updated": "December 2026",
+        "image": {
+          "src": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
+          "alt": "A man smiling in natural light"
+        },
+        "intro": [
+          "The best gifts for grandpa are the ones that fit right into his life. Find a new favourite for his coffee break, a game for your next visit or a useful upgrade for the outdoors. For more ideas, see ",
+          {
+            "label": "gifts for dad",
+            "href": "/gifts/for-dad"
+          },
+          " and our ",
+          {
+            "label": "clever gadgets",
+            "href": "/unique-finds/gadgets"
+          },
+          "."
+        ]
+      },
+      "position": 34
     }
   ],
   "content": {
@@ -3704,16 +3808,36 @@
             "href": "/gifts/for-mom"
           },
           {
+            "label": "For Boyfriend",
+            "href": "/gifts/for-boyfriend"
+          },
+          {
+            "label": "For Girlfriend",
+            "href": "/gifts/for-girlfriend"
+          },
+          {
+            "label": "For Husband",
+            "href": "/gifts/for-husband"
+          },
+          {
+            "label": "For Wife",
+            "href": "/gifts/for-wife"
+          },
+          {
+            "label": "For Grandma",
+            "href": "/gifts/for-grandma"
+          },
+          {
+            "label": "For Grandpa",
+            "href": "/gifts/for-grandpa"
+          },
+          {
             "label": "For Him",
             "href": "/gifts/for-him"
           },
           {
             "label": "For Her",
             "href": "/gifts/for-her"
-          },
-          {
-            "label": "For Couples",
-            "href": "/gifts/for-couples"
           },
           {
             "label": "For Friends",
