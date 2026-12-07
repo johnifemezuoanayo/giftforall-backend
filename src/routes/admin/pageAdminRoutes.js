@@ -1,11 +1,12 @@
 const express = require("express");
 const ListingPage = require("../../models/ListingPage");
+const Content = require("../../models/Content");
 const Product = require("../../models/Product");
 const slugify = require("../../utils/slugify");
 const { productsForRule } = require("../../utils/productRules");
 
 const router = express.Router();
-const sections = ["gifts", "occasions", "discover", "unique-finds"];
+const sections = ["gifts", "occasions", "discover", "unique-finds", "guides"];
 const audiences = ["men", "women", "kids", "couples", "everyone"];
 
 function textList(value) {
@@ -55,6 +56,8 @@ function readPageForm(body) {
     interests: textList(body.interests),
     related: textList(body.related),
     guideId: String(body.guideId || ""),
+    body: textList(body.body),
+    readTime: String(body.readTime || "3 min read").trim() || "3 min read",
     feature: {
       headline: String(feature.headline || "").trim(),
       highlight: String(feature.highlight || "").trim(),
@@ -72,11 +75,20 @@ function readPageForm(body) {
 
 function checkPageForm(data) {
   if (!data.section) return "Pick which part of the site this page belongs to.";
+  if (data.section === "guides" && !data.slug) return "Give this guide a link name.";
   if (!data.label) return "Give the page a short menu name.";
   if (!data.title) return "Give the page a title.";
-  if (!data.feature.headline) return "Write a headline for the top of the page.";
+  if (data.section !== "guides" && !data.feature.headline) return "Write a headline for the top of the page.";
   if (!data.feature.image.src) return "Add a header photo. The page can't show without one.";
   return null;
+}
+
+async function guideSlugExists(slug, pageId) {
+  const articles = await Content.findOne({ key: "articles" }).lean();
+  if (Array.isArray(articles?.value) && articles.value.some((article) => article.href === `/guides/${slug}`)) return true;
+  const filter = { section: "guides", slug };
+  if (pageId) filter._id = { $ne: pageId };
+  return Boolean(await ListingPage.exists(filter));
 }
 
 async function activeProducts() {
@@ -112,6 +124,9 @@ router.post("/", async (req, res) => {
   const data = readPageForm(req.body);
   const problem = checkPageForm(data);
   if (problem) return res.status(400).json({ message: problem });
+  if (data.section === "guides" && (await guideSlugExists(data.slug))) {
+    return res.status(400).json({ message: "A guide with this web address already exists. Pick another link name." });
+  }
   if (await ListingPage.exists({ section: data.section, slug: data.slug })) {
     return res.status(400).json({ message: "A page with this web address already exists. Pick another link name." });
   }
@@ -130,6 +145,9 @@ router.put("/:id", async (req, res) => {
   const data = readPageForm(req.body);
   const problem = checkPageForm(data);
   if (problem) return res.status(400).json({ message: problem });
+  if (data.section === "guides" && (await guideSlugExists(data.slug, page._id))) {
+    return res.status(400).json({ message: "A guide with this web address already exists. Pick another link name." });
+  }
   if (await ListingPage.exists({ section: data.section, slug: data.slug, _id: { $ne: page._id } })) {
     return res.status(400).json({ message: "A page with this web address already exists. Pick another link name." });
   }

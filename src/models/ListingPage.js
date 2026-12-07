@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
 
-// One gift page on the site, for example /gifts/for-dad or /occasions/christmas.
+// One managed site page, such as a gift listing or a dedicated guide.
 const listingPageSchema = new mongoose.Schema(
   {
-    section: { type: String, enum: ["gifts", "occasions", "discover", "unique-finds"], required: true },
+    section: { type: String, enum: ["gifts", "occasions", "discover", "unique-finds", "guides"], required: true },
     // Empty slug is the main page of a section, for example /discover.
     slug: { type: String, default: "", trim: true },
     label: { type: String, required: true },
@@ -14,6 +14,8 @@ const listingPageSchema = new mongoose.Schema(
     interests: [{ type: String }],
     related: [{ type: String }],
     guideId: { type: String, default: "" },
+    body: [{ type: String }],
+    readTime: { type: String, default: "3 min read" },
     feature: { type: mongoose.Schema.Types.Mixed, required: true },
     metaTitle: { type: String },
     gridTitle: { type: String },
