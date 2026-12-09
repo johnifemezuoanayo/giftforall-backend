@@ -83,12 +83,38 @@ function checkPageForm(data) {
   return null;
 }
 
-async function guideSlugExists(slug, pageId) {
+async function guideSlugExists(slug, pageId, articleId) {
   const articles = await Content.findOne({ key: "articles" }).lean();
-  if (Array.isArray(articles?.value) && articles.value.some((article) => article.href === `/guides/${slug}`)) return true;
+  if (
+    Array.isArray(articles?.value) &&
+    articles.value.some((article) => article.id !== articleId && article.href === `/guides/${slug}`)
+  ) {
+    return true;
+  }
   const filter = { section: "guides", slug };
   if (pageId) filter._id = { $ne: pageId };
   return Boolean(await ListingPage.exists(filter));
+}
+
+function contentArticleId(id) {
+  return id.startsWith("article:") ? id.slice("article:".length) : null;
+}
+
+function articleAsPage(article, productCount = 0) {
+  return {
+    _id: `article:${article.id}`,
+    isContentArticle: true,
+    section: "guides",
+    slug: article.href.replace(/^\/guides\//, ""),
+    label: article.label,
+    title: article.title,
+    tagline: article.intro || "",
+    body: article.body || [],
+    readTime: article.readTime || "3 min read",
+    rule: article.rule || {},
+    feature: { image: article.image || { src: "", alt: "" } },
+    productCount,
+  };
 }
 
 async function activeProducts() {
@@ -101,9 +127,21 @@ function productSummary(product) {
 
 router.get("/", async (req, res) => {
   const filter = req.query.section ? { section: req.query.section } : {};
-  const [pages, products] = await Promise.all([ListingPage.find(filter).sort({ position: 1 }).lean(), activeProducts()]);
+  const [pages, products, articles] = await Promise.all([
+    ListingPage.find(filter).sort({ position: 1 }).lean(),
+    activeProducts(),
+    Content.findOne({ key: "articles" }).lean(),
+  ]);
+  const guideArticles = (!req.query.section || req.query.section === "guides") && Array.isArray(articles?.value)
+    ? articles.value.filter((article) => article.id && article.href?.startsWith("/guides/"))
+    : [];
+  const articleSlugs = new Set(guideArticles.map((article) => article.href.slice("/guides/".length)));
+  const visiblePages = pages.filter((page) => !(page.section === "guides" && articleSlugs.has(page.slug)));
   res.json({
-    pages: pages.map((page) => ({ ...page, productCount: productsForRule(products, page.rule || {}).length })),
+    pages: [
+      ...visiblePages.map((page) => ({ ...page, productCount: productsForRule(products, page.rule || {}).length })),
+      ...guideArticles.map((article) => articleAsPage(article, productsForRule(products, article.rule || {}).length)),
+    ],
   });
 });
 
@@ -115,6 +153,14 @@ router.post("/match", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
+  const articleId = contentArticleId(req.params.id);
+  if (articleId) {
+    const articles = await Content.findOne({ key: "articles" }).lean();
+    const article = articles?.value?.find((item) => item.id === articleId && item.href?.startsWith("/guides/"));
+    if (!article) return res.status(404).json({ message: "Guide not found" });
+    return res.json({ page: articleAsPage(article) });
+  }
+
   const page = await ListingPage.findById(req.params.id);
   if (!page) return res.status(404).json({ message: "Page not found" });
   res.json({ page });
@@ -139,6 +185,40 @@ router.post("/", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
+  const articleId = contentArticleId(req.params.id);
+  if (articleId) {
+    const content = await Content.findOne({ key: "articles" });
+    const article = content?.value?.find((item) => item.id === articleId && item.href?.startsWith("/guides/"));
+    if (!article) return res.status(404).json({ message: "Guide not found" });
+
+    const data = readPageForm(req.body);
+    if (data.section !== "guides") {
+      return res.status(400).json({ message: "Existing articles must remain in Gift guides." });
+    }
+    const problem = checkPageForm(data);
+    if (problem) return res.status(400).json({ message: problem });
+    if (article.href !== `/guides/${data.slug}` && (await guideSlugExists(data.slug, null, articleId))) {
+      return res.status(400).json({ message: "A guide with this web address already exists. Pick another link name." });
+    }
+
+    const updatedArticle = {
+      ...article,
+      label: data.label,
+      title: data.title,
+      intro: data.tagline,
+      href: `/guides/${data.slug}`,
+      readTime: data.readTime,
+      image: data.feature.image,
+      rule: data.rule,
+      body: data.body,
+      manualProductOrder: Boolean(data.rule.ids?.length),
+    };
+    content.value = content.value.map((item) => (item.id === articleId ? updatedArticle : item));
+    content.markModified("value");
+    await content.save();
+    return res.json({ message: "Guide updated", page: articleAsPage(updatedArticle) });
+  }
+
   const page = await ListingPage.findById(req.params.id);
   if (!page) return res.status(404).json({ message: "Page not found" });
 
@@ -163,6 +243,18 @@ router.put("/:id", async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
+  const articleId = contentArticleId(req.params.id);
+  if (articleId) {
+    const content = await Content.findOne({ key: "articles" });
+    if (!content || !Array.isArray(content.value)) return res.status(404).json({ message: "Guide not found" });
+    const remaining = content.value.filter((item) => item.id !== articleId || !item.href?.startsWith("/guides/"));
+    if (remaining.length === content.value.length) return res.status(404).json({ message: "Guide not found" });
+    content.value = remaining;
+    content.markModified("value");
+    await content.save();
+    return res.json({ message: "Guide deleted" });
+  }
+
   const page = await ListingPage.findByIdAndDelete(req.params.id);
   if (!page) return res.status(404).json({ message: "Page not found" });
   res.json({ message: "Page deleted" });
