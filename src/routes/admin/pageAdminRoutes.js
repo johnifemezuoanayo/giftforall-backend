@@ -58,6 +58,7 @@ function readPageForm(body) {
     guideId: String(body.guideId || ""),
     body: typeof body.body === "string" ? body.body.trim() : textList(body.body),
     readTime: String(body.readTime || "3 min read").trim() || "3 min read",
+    featured: body.section === "guides" && Boolean(body.featured),
     feature: {
       headline: String(feature.headline || "").trim(),
       highlight: String(feature.highlight || "").trim(),
@@ -100,6 +101,28 @@ function contentArticleId(id) {
   return id.startsWith("article:") ? id.slice("article:".length) : null;
 }
 
+async function clearFeaturedGuides({ articleId = null, pageId = null } = {}) {
+  const content = await Content.findOne({ key: "articles" });
+  if (content && Array.isArray(content.value)) {
+    let changed = false;
+    content.value = content.value.map((article) => {
+      if (article.href?.startsWith("/guides/") && article.id !== articleId && article.featured) {
+        changed = true;
+        return { ...article, featured: false };
+      }
+      return article;
+    });
+    if (changed) {
+      content.markModified("value");
+      await content.save();
+    }
+  }
+
+  const pageFilter = { section: "guides" };
+  if (pageId) pageFilter._id = { $ne: pageId };
+  await ListingPage.updateMany(pageFilter, { $set: { featured: false } });
+}
+
 function articleAsPage(article, productCount = 0) {
   return {
     _id: `article:${article.id}`,
@@ -111,6 +134,7 @@ function articleAsPage(article, productCount = 0) {
     tagline: article.intro || "",
     body: article.body || [],
     readTime: article.readTime || "3 min read",
+    featured: Boolean(article.featured),
     rule: article.rule || {},
     feature: { image: article.image || { src: "", alt: "" } },
     productCount,
@@ -177,6 +201,8 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ message: "A page with this web address already exists. Pick another link name." });
   }
 
+  if (data.section === "guides" && data.featured) await clearFeaturedGuides();
+
   const last = await ListingPage.findOne().sort({ position: -1 });
   data.position = last ? last.position + 1 : 1;
 
@@ -187,7 +213,7 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   const articleId = contentArticleId(req.params.id);
   if (articleId) {
-    const content = await Content.findOne({ key: "articles" });
+    let content = await Content.findOne({ key: "articles" });
     const article = content?.value?.find((item) => item.id === articleId && item.href?.startsWith("/guides/"));
     if (!article) return res.status(404).json({ message: "Guide not found" });
 
@@ -201,6 +227,11 @@ router.put("/:id", async (req, res) => {
       return res.status(400).json({ message: "A guide with this web address already exists. Pick another link name." });
     }
 
+    if (data.featured) {
+      await clearFeaturedGuides({ articleId });
+      content = await Content.findOne({ key: "articles" });
+    }
+
     const updatedArticle = {
       ...article,
       label: data.label,
@@ -211,6 +242,7 @@ router.put("/:id", async (req, res) => {
       image: data.feature.image,
       rule: data.rule,
       body: data.body,
+      featured: data.featured,
       manualProductOrder: Boolean(data.rule.ids?.length),
     };
     content.value = content.value.map((item) => (item.id === articleId ? updatedArticle : item));
@@ -231,6 +263,8 @@ router.put("/:id", async (req, res) => {
   if (await ListingPage.exists({ section: data.section, slug: data.slug, _id: { $ne: page._id } })) {
     return res.status(400).json({ message: "A page with this web address already exists. Pick another link name." });
   }
+
+  if (data.section === "guides" && data.featured) await clearFeaturedGuides({ pageId: page._id });
 
   page.set(data);
   ["metaTitle", "gridTitle", "picksTitle"].forEach((field) => {

@@ -4285,6 +4285,7 @@
     "articles": [
       {
         "id": "christmas-gifts-for-dad",
+        "featured": true,
         "label": "Gift Guide",
         "title": "The Best Christmas Gifts for Dad",
         "intro": "From the dad who says he wants nothing to the one who already owns every tool. Here's what to get him this year.",

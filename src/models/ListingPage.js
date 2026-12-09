@@ -16,6 +16,7 @@ const listingPageSchema = new mongoose.Schema(
     guideId: { type: String, default: "" },
     body: { type: mongoose.Schema.Types.Mixed, default: [] },
     readTime: { type: String, default: "3 min read" },
+    featured: { type: Boolean, default: false },
     feature: { type: mongoose.Schema.Types.Mixed, required: true },
     metaTitle: { type: String },
     gridTitle: { type: String },
