@@ -14,7 +14,7 @@ const listingPageSchema = new mongoose.Schema(
     interests: [{ type: String }],
     related: [{ type: String }],
     guideId: { type: String, default: "" },
-    body: [{ type: String }],
+    body: { type: mongoose.Schema.Types.Mixed, default: [] },
     readTime: { type: String, default: "3 min read" },
     feature: { type: mongoose.Schema.Types.Mixed, required: true },
     metaTitle: { type: String },

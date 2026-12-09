@@ -56,7 +56,7 @@ function readPageForm(body) {
     interests: textList(body.interests),
     related: textList(body.related),
     guideId: String(body.guideId || ""),
-    body: textList(body.body),
+    body: typeof body.body === "string" ? body.body.trim() : textList(body.body),
     readTime: String(body.readTime || "3 min read").trim() || "3 min read",
     feature: {
       headline: String(feature.headline || "").trim(),
